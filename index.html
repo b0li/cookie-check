@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Cookie-Check</title>
+
+	<style>
+		@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap');
+
+		:root {
+			--bg: #1a1d23;
+			--surface: #22262e;
+			--surface-2: #2a2f39;
+			--border: #333844;
+			--accent: #d4a55a;
+			--accent-dim: rgba( 212, 165, 90, 0.15 );
+			--green: #6abf69;
+			--red: #e06c6c;
+			--text: #e8eaf0;
+			--text-dim: #8a909e;
+			--radius: 10px;
+		}
+
+		*, *::before, *::after {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			background: var( --bg );
+			color: var( --text );
+			font-family: 'General Sans', system-ui, sans-serif;
+			min-height: 100vh;
+			line-height: 1.5;
+			padding: 32px 16px 64px;
+			position: relative;
+		}
+
+		/* Background grid pattern */
+
+		body::before {
+			content: '';
+			position: fixed;
+			inset: 0;
+			z-index: -1;
+			background-image:
+				linear-gradient( to right, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px ),
+				linear-gradient( to bottom, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px );
+			background-size: 24px 24px;
+			mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
+			-webkit-mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
+		}
+
+		.wrap {
+			max-width: 860px;
+			margin: 0 auto;
+		}
+
+		h1 {
+			font-family: 'General Sans', system-ui, sans-serif;
+			font-size: 2rem;
+			font-weight: 500;
+			letter-spacing: -0.01em;
+			color: var( --accent );
+			text-align: center;
+			margin-bottom: 8px;
+		}
+
+		.subtitle {
+			text-align: center;
+			color: var( --text-dim );
+			font-size: 0.9rem;
+			margin-bottom: 32px;
+		}
+
+		.subtitle code {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.85em;
+			color: var( --text );
+		}
+
+		.skip-link {
+			position: absolute;
+			left: -999px;
+			top: 0;
+			background: var( --accent );
+			color: #1a1d23;
+			font-weight: 600;
+			padding: 8px 16px;
+			border-radius: var( --radius );
+			z-index: 10;
+		}
+
+		.skip-link:focus {
+			left: 16px;
+			top: 16px;
+		}
+
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect( 0, 0, 0, 0 );
+			white-space: nowrap;
+			border: 0;
+		}
+
+		/* Surface card */
+
+		.card {
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: var( --radius );
+			padding: 18px 20px;
+			margin-bottom: 16px;
+		}
+
+		.card__label {
+			display: block;
+			font-size: 0.82rem;
+			font-weight: 500;
+			color: var( --text );
+			margin-bottom: 8px;
+		}
+
+		.card__hint {
+			font-size: 0.8rem;
+			color: var( --text-dim );
+			margin-bottom: 12px;
+		}
+
+		.card__hint code {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.85em;
+			color: var( --accent );
+		}
+
+		textarea {
+			width: 100%;
+			min-height: 150px;
+			resize: vertical;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			color: var( --text );
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.85rem;
+			line-height: 1.5;
+			padding: 10px 12px;
+			outline: none;
+		}
+
+		textarea:focus { border-color: var( --accent ); }
+
+		/* Snippet box */
+
+		.snippet {
+			display: flex;
+			align-items: flex-start;
+			gap: 10px;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			padding: 10px 12px;
+			margin-bottom: 12px;
+		}
+
+		.snippet code {
+			flex: 1;
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.78rem;
+			color: var( --text );
+			word-break: break-all;
+			line-height: 1.5;
+		}
+
+		/* Primary button */
+
+		button {
+			background: var( --accent );
+			color: #1a1d23;
+			border: none;
+			border-radius: 6px;
+			font-family: inherit;
+			font-size: 0.85rem;
+			font-weight: 500;
+			padding: 9px 18px;
+			cursor: pointer;
+			transition: opacity 0.15s;
+		}
+
+		button:hover { opacity: 0.85; }
+
+		button.secondary {
+			background: var( --surface-2 );
+			color: var( --text-dim );
+			border: 1px solid var( --border );
+		}
+
+		button.secondary:hover {
+			opacity: 1;
+			color: var( --text );
+			border-color: var( --accent );
+		}
+
+		button.mini {
+			padding: 5px 11px;
+			font-size: 0.74rem;
+			flex-shrink: 0;
+		}
+
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-top: 14px;
+		}
+
+		input[type="text"]:focus-visible,
+		button:focus-visible,
+		textarea:focus-visible,
+		.chip:focus-visible {
+			outline: 2px solid var( --accent );
+			outline-offset: 2px;
+		}
+
+		/* Summary dashboard */
+
+		.summary {
+			display: grid;
+			grid-template-columns: repeat( auto-fit, minmax( 120px, 1fr ) );
+			gap: 10px;
+			margin-bottom: 16px;
+		}
+
+		.stat {
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: var( --radius );
+			padding: 14px 16px;
+		}
+
+		.stat__num {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 1.6rem;
+			font-weight: 600;
+			color: var( --text );
+			line-height: 1.1;
+		}
+
+		.stat__num.accent { color: var( --accent ); }
+		.stat__num.red { color: var( --red ); }
+		.stat__num.green { color: var( --green ); }
+
+		.stat__label {
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var( --text-dim );
+			margin-top: 4px;
+		}
+
+		/* Category breakdown bar */
+
+		.breakdown {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin-bottom: 20px;
+		}
+
+		.breakdown .chip-count {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: 999px;
+			padding: 5px 12px;
+			font-size: 0.78rem;
+			font-weight: 500;
+			color: var( --text-dim );
+		}
+
+		.dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 999px;
+			flex-shrink: 0;
+		}
+
+		.dot.necessary { background: var( --green ); }
+		.dot.functional { background: var( --accent ); }
+		.dot.analytics { background: #7aa7d4; }
+		.dot.marketing { background: var( --red ); }
+		.dot.unknown { background: var( --text-dim ); }
+
+		/* Cookie list */
+
+		.ck {
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: var( --radius );
+			padding: 16px 18px;
+			margin-bottom: 10px;
+		}
+
+		.ck__head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 8px;
+		}
+
+		.ck__name {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.92rem;
+			font-weight: 600;
+			color: var( --text );
+			word-break: break-all;
+		}
+
+		.ck__provider {
+			font-size: 0.8rem;
+			color: var( --text-dim );
+		}
+
+		.ck__desc {
+			font-size: 0.84rem;
+			color: var( --text-dim );
+			margin-bottom: 10px;
+		}
+
+		.ck__meta {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 18px;
+			font-size: 0.78rem;
+			color: var( --text-dim );
+		}
+
+		.ck__meta b {
+			font-weight: 500;
+			color: var( --text );
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.95em;
+		}
+
+		.ck__flags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-top: 10px;
+		}
+
+		.ck__warn {
+			margin-top: 10px;
+			font-size: 0.8rem;
+			color: var( --text-dim );
+		}
+
+		.ck__warn span {
+			display: block;
+			padding-left: 16px;
+			position: relative;
+			margin-top: 4px;
+		}
+
+		.ck__warn span::before {
+			content: "!";
+			position: absolute;
+			left: 0;
+			color: var( --red );
+			font-weight: 600;
+		}
+
+		.ck__warn span.note::before { content: "i"; color: var( --accent ); }
+
+		/* Category badge */
+
+		.cat {
+			display: inline-block;
+			font-size: 0.68rem;
+			font-weight: 600;
+			padding: 2px 9px;
+			border-radius: 999px;
+			letter-spacing: 0.02em;
+		}
+
+		.cat.necessary { background: rgba( 106, 191, 105, 0.16 ); color: var( --green ); }
+		.cat.functional { background: var( --accent-dim ); color: var( --accent ); }
+		.cat.analytics { background: rgba( 122, 167, 212, 0.16 ); color: #9bc0e6; }
+		.cat.marketing { background: rgba( 224, 108, 108, 0.15 ); color: var( --red ); }
+		.cat.unknown { background: var( --surface-2 ); color: var( --text-dim ); }
+
+		/* Inline status badge (ok / warn / err) */
+
+		.len {
+			display: inline-block;
+			font-family: 'General Sans', sans-serif;
+			font-size: 0.68rem;
+			font-weight: 600;
+			padding: 1px 7px;
+			border-radius: 999px;
+			vertical-align: middle;
+		}
+
+		.len.ok { background: rgba( 106, 191, 105, 0.16 ); color: var( --green ); }
+		.len.warn { background: var( --accent-dim ); color: var( --accent ); }
+		.len.err { background: rgba( 224, 108, 108, 0.15 ); color: var( --red ); }
+
+		.empty {
+			text-align: center;
+			color: var( --text-dim );
+			font-size: 0.88rem;
+			padding: 24px 0;
+		}
+
+		.consent-note {
+			background: var( --accent-dim );
+			border: 1px solid var( --accent );
+			border-radius: var( --radius );
+			padding: 14px 18px;
+			margin-bottom: 20px;
+			font-size: 0.84rem;
+			color: var( --text );
+		}
+
+		.consent-note b { font-weight: 600; color: var( --accent ); }
+
+		/* Intro heading above stacked accordions */
+
+		.legend-head {
+			margin-top: 28px;
+			margin-bottom: 6px;
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var( --text-dim );
+			font-weight: 500;
+		}
+
+		.legend-head + .faq { margin-top: 0; }
+		.faq + .faq { margin-top: 8px; }
+
+		/* Accordion */
+
+		.faq {
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: var( --radius );
+			padding: 0 20px;
+			margin-top: 24px;
+		}
+
+		.faq > summary {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 16px 0;
+			font-size: 0.9rem;
+			font-weight: 600;
+			color: var( --text );
+			cursor: pointer;
+			list-style: none;
+		}
+
+		.faq > summary::-webkit-details-marker { display: none; }
+
+		.faq > summary::before {
+			content: "";
+			width: 7px;
+			height: 7px;
+			border-right: 2px solid var( --accent );
+			border-bottom: 2px solid var( --accent );
+			transform: rotate( -45deg );
+			transition: transform 0.2s;
+			flex-shrink: 0;
+		}
+
+		.faq[open] > summary::before { transform: rotate( 45deg ); }
+
+		.faq__body {
+			padding-bottom: 20px;
+			font-size: 0.85rem;
+			color: var( --text-dim );
+		}
+
+		.faq__body p { margin-bottom: 10px; }
+		.faq__body p:last-child { margin-bottom: 0; }
+		.faq__body strong { color: var( --text ); }
+		.faq__body code {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.82em;
+			color: var( --accent );
+		}
+
+		/* Definition list inside an accordion */
+
+		.faq dl {
+			display: grid;
+			grid-template-columns: 160px 1fr;
+			gap: 12px 16px;
+			margin: 0;
+		}
+
+		.faq dt {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.82rem;
+			font-weight: 500;
+			color: var( --accent );
+			word-break: break-word;
+		}
+
+		.faq dd { margin: 0; font-size: 0.85rem; color: var( --text-dim ); }
+		.faq dd strong { color: var( --text ); font-weight: 500; }
+
+		.rec { color: var( --green ); font-weight: 500; white-space: nowrap; }
+
+		@media ( max-width: 520px ) {
+
+			.faq dl { grid-template-columns: 1fr; gap: 3px 0; }
+			.faq dd { margin-bottom: 10px; }
+			.faq dd:last-child { margin-bottom: 0; }
+		}
+	</style>
+
+</head>
+<body>
+
+	<a href="#main-content" class="skip-link" aria-label="Zum Hauptinhalt springen">Zum Hauptinhalt springen</a>
+
+	<div class="wrap">
+
+		<h1>Cookie-Check</h1>
+		<p class="subtitle">Cookies einer Seite einf&uuml;gen &ndash; Klassifizierung, Laufzeit, Security &amp; DSGVO-Relevanz &middot; ohne Backend</p>
+
+		<main id="main-content">
+
+			<div class="card">
+
+				<label class="card__label" for="input">Cookies einf&uuml;gen</label>
+
+				<p class="card__hint">Auf der Zielseite die DevTools-Konsole &ouml;ffnen (F12), diesen Snippet ausf&uuml;hren und das Ergebnis hier einf&uuml;gen. Alternativ reicht auch ein roher <code>document.cookie</code>-String oder einzelne <code>Set-Cookie</code>-Zeilen.</p>
+
+				<div class="snippet">
+
+					<code id="snippet">copy( JSON.stringify( await ( self.cookieStore?.getAll() ?? document.cookie.split( '; ' ).map( c =&gt; { const i = c.indexOf( '=' ); return { name: c.slice( 0, i ), value: c.slice( i + 1 ) }; } ) ), null, 2 ) )</code>
+
+					<button type="button" class="secondary mini" id="copySnippet">Kopieren</button>
+
+				</div><!-- end /.snippet -->
+
+				<textarea id="input" spellcheck="false" placeholder="[&#10;  { &quot;name&quot;: &quot;_ga&quot;, &quot;value&quot;: &quot;GA1.2.123...&quot;, &quot;domain&quot;: &quot;.example.com&quot;, &quot;expires&quot;: 1790000000000, &quot;secure&quot;: true, &quot;sameSite&quot;: &quot;lax&quot; }&#10;]&#10;&#10;oder:  _ga=GA1.2.123; PHPSESSID=abc; _fbp=fb.1..."></textarea>
+
+				<div class="actions">
+
+					<button type="button" id="analyze">Analysieren</button>
+					<button type="button" class="secondary" id="demo">Beispiel laden</button>
+					<button type="button" class="secondary" id="clear">Leeren</button>
+
+				</div><!-- end /.actions -->
+
+			</div><!-- end /.card -->
+
+			<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+
+			<div id="results"></div>
+
+		</main><!-- end /#main-content -->
+
+		<p class="legend-head">Erkl&auml;rungen</p>
+
+		<details class="faq">
+
+			<summary>Was macht das Tool?</summary>
+
+			<div class="faq__body">
+
+				<p>Es analysiert die Cookies einer Website, die du zuvor eingesammelt hast. Browser-Sicherheit (CORS) verhindert, dass ein reines Frontend-Tool fremde Cookies selbst abruft &ndash; deshalb sammelst du sie auf der Zielseite ein und f&uuml;gst sie hier ein.</p>
+
+				<p>Das Tool erkennt pro Cookie <strong>Kategorie</strong> (notwendig, funktional, Statistik, Marketing), <strong>Anbieter</strong>, <strong>Laufzeit</strong> und <strong>Security-Flags</strong> und markiert, was <strong>einwilligungspflichtig</strong> nach DSGVO/TTDSG ist.</p>
+
+				<p><strong>Grenze:</strong> <code>HttpOnly</code>-Cookies sind f&uuml;r JavaScript unsichtbar und tauchen im Snippet nicht auf. Vollst&auml;ndiger ist der Export &uuml;ber DevTools &rarr; Application &rarr; Cookies.</p>
+
+			</div>
+
+		</details>
+
+		<details class="faq">
+
+			<summary>So sammelst du die Cookies ein</summary>
+
+			<div class="faq__body">
+
+				<dl>
+
+					<dt>Snippet (empfohlen)</dt>
+					<dd>Oben &bdquo;Kopieren&ldquo;, auf der Zielseite in die Konsole einf&uuml;gen, <kbd>Enter</kbd>. Nutzt die <code>cookieStore</code>-API inkl. Domain, Laufzeit, <code>Secure</code> und <code>SameSite</code>. Das Ergebnis liegt dank <code>copy()</code> in der Zwischenablage.</dd>
+
+					<dt>document.cookie</dt>
+					<dd>In die Konsole <code>document.cookie</code> eingeben &ndash; liefert nur Name und Wert, keine Attribute.</dd>
+
+					<dt>DevTools-Export</dt>
+					<dd><code>Application &rarr; Cookies</code> zeigt auch <code>HttpOnly</code>-Cookies. Einzelne <code>Set-Cookie</code>-Zeilen mit Attributen werden hier ebenfalls geparst.</dd>
+
+				</dl>
+
+			</div>
+
+		</details>
+
+		<details class="faq">
+
+			<summary>Kategorien &amp; Flags</summary>
+
+			<div class="faq__body">
+
+				<dl>
+
+					<dt>Notwendig</dt>
+					<dd>Technisch erforderlich (Session, Warenkorb, Login, Consent-Status, Security). <strong>Ohne Einwilligung</strong> erlaubt.</dd>
+
+					<dt>Funktional</dt>
+					<dd>Komfort wie Sprache oder Einstellungen. Oft einwilligungsfrei, Abgrenzung im Einzelfall pr&uuml;fen.</dd>
+
+					<dt>Statistik</dt>
+					<dd>Analyse &amp; Reichweitenmessung (GA, Matomo, Hotjar). <span class="rec">Einwilligungspflichtig</span>, sofern nicht anonym/serverseitig.</dd>
+
+					<dt>Marketing</dt>
+					<dd>Tracking &amp; Werbung (Meta Pixel, Google Ads, LinkedIn). <strong>Immer einwilligungspflichtig.</strong></dd>
+
+					<dt>Secure</dt>
+					<dd>Cookie wird nur &uuml;ber HTTPS gesendet. Pflicht bei <code>SameSite=None</code>.</dd>
+
+					<dt>HttpOnly</dt>
+					<dd>F&uuml;r JavaScript unlesbar &ndash; sch&uuml;tzt Session-Cookies vor XSS.</dd>
+
+					<dt>SameSite</dt>
+					<dd><code>Lax</code>/<code>Strict</code> gegen CSRF. <code>None</code> erlaubt Drittkontext, braucht zwingend <code>Secure</code>.</dd>
+
+					<dt>Laufzeit</dt>
+					<dd><code>Session</code> = bis Browser zu. Lange Laufzeiten bei Tracking-Cookets gelten als kritisch; Richtwert oft <span class="rec">&le; 6&ndash;12 Monate</span>.</dd>
+
+				</dl>
+
+			</div>
+
+		</details>
+
+	</div><!-- end /.wrap -->
+
+	<script>
+		( function() {
+			"use strict";
+
+			// Known-cookie database: match by regex, carry category + provider + description
+			const DB = [
+
+				// Necessary – sessions, carts, logins, security, consent
+				{ re: /^PHPSESSID$/i, cat: "necessary", provider: "PHP", desc: "Serverseitige Session-ID." },
+				{ re: /^JSESSIONID$/i, cat: "necessary", provider: "Java", desc: "Serverseitige Session-ID." },
+				{ re: /^ASP\.NET_SessionId$/i, cat: "necessary", provider: "ASP.NET", desc: "Serverseitige Session-ID." },
+				{ re: /^wordpress_logged_in_/i, cat: "necessary", provider: "WordPress", desc: "Login-Status eines angemeldeten Nutzers." },
+				{ re: /^wordpress_sec_/i, cat: "necessary", provider: "WordPress", desc: "Authentifizierung im Admin-Bereich." },
+				{ re: /^wp-settings/i, cat: "functional", provider: "WordPress", desc: "Persönliche Admin-Oberflächen-Einstellungen." },
+				{ re: /^wordpress_test_cookie$/i, cat: "necessary", provider: "WordPress", desc: "Prüft, ob Cookies erlaubt sind." },
+				{ re: /^wp_woocommerce_session_/i, cat: "necessary", provider: "WooCommerce", desc: "Verknüpft Besucher mit Warenkorb/Session." },
+				{ re: /^woocommerce_(cart_hash|items_in_cart)$/i, cat: "necessary", provider: "WooCommerce", desc: "Warenkorb-Status." },
+				{ re: /^woocommerce_recently_viewed$/i, cat: "functional", provider: "WooCommerce", desc: "Zuletzt angesehene Produkte." },
+				{ re: /^(csrftoken|XSRF-TOKEN|csrf_token|_csrf)$/i, cat: "necessary", provider: "Security", desc: "CSRF-Schutz-Token." },
+				{ re: /^(cookielawinfo-|CookieConsent|cookie_notice_accepted|borlabs-cookie|real_cookie_banner|complianz|moove_gdpr)/i, cat: "necessary", provider: "Consent-Tool", desc: "Speichert die Cookie-Einwilligung." },
+				{ re: /^(__cf_bm|cf_clearance|__cflb|__cfruid)$/i, cat: "necessary", provider: "Cloudflare", desc: "Bot-Schutz / Load-Balancing." },
+				{ re: /^(AWSALB|AWSALBCORS)$/i, cat: "necessary", provider: "AWS", desc: "Load-Balancer-Zuordnung." },
+				{ re: /^(PHPSESSID|session|sess|sid)$/i, cat: "necessary", provider: "Session", desc: "Session-Cookie." },
+
+				// Functional – language, preferences
+				{ re: /^(_icl_current_language|wp-wpml_current_language|wpml_)/i, cat: "functional", provider: "WPML", desc: "Gewählte Sprache." },
+				{ re: /^pll_language$/i, cat: "functional", provider: "Polylang", desc: "Gewählte Sprache." },
+
+				// Analytics / Statistics
+				{ re: /^_ga$/i, cat: "analytics", provider: "Google Analytics", desc: "Unterscheidet Besucher (Client-ID)." },
+				{ re: /^_ga_/i, cat: "analytics", provider: "Google Analytics 4", desc: "Session-Status pro GA4-Property." },
+				{ re: /^_gid$/i, cat: "analytics", provider: "Google Analytics", desc: "Unterscheidet Besucher (24 h)." },
+				{ re: /^_gat/i, cat: "analytics", provider: "Google Analytics", desc: "Drosselt die Anfragerate." },
+				{ re: /^__utm[abcz]$/i, cat: "analytics", provider: "Google Analytics (Legacy)", desc: "Besucher- und Kampagnendaten." },
+				{ re: /^_hj/i, cat: "analytics", provider: "Hotjar", desc: "Heatmaps & Session-Aufzeichnung." },
+				{ re: /^_pk_/i, cat: "analytics", provider: "Matomo", desc: "Besucher- und Session-Analyse." },
+				{ re: /^(_clck|_clsk)$/i, cat: "analytics", provider: "Microsoft Clarity", desc: "Session-Aufzeichnung & Analyse." },
+				{ re: /^AMP_/i, cat: "analytics", provider: "Amplitude", desc: "Produkt-Analytics." },
+				{ re: /^(tk_ai|tk_lr|tk_or|tk_qs)$/i, cat: "analytics", provider: "Jetpack / WordPress.com", desc: "Statistik-Tracking." },
+
+				// Marketing / Advertising
+				{ re: /^_fbp$/i, cat: "marketing", provider: "Meta (Facebook) Pixel", desc: "Browser-ID für Werbe-Tracking." },
+				{ re: /^_fbc$/i, cat: "marketing", provider: "Meta (Facebook) Pixel", desc: "Klick-ID aus Werbeanzeigen." },
+				{ re: /^fr$/i, cat: "marketing", provider: "Meta (Facebook)", desc: "Werbung & Retargeting." },
+				{ re: /^_gcl_/i, cat: "marketing", provider: "Google Ads", desc: "Conversion-Tracking." },
+				{ re: /^(IDE|DSID)$/i, cat: "marketing", provider: "Google DoubleClick", desc: "Werbe-Targeting & Conversion." },
+				{ re: /^test_cookie$/i, cat: "marketing", provider: "Google DoubleClick", desc: "Prüft Cookie-Unterstützung." },
+				{ re: /^(NID|1P_JAR|CONSENT|SID|HSID|SSID|APISID|SAPISID|SIDCC)$/i, cat: "marketing", provider: "Google", desc: "Personalisierung & Werbung." },
+				{ re: /^(lidc|bcookie|bscookie|li_sugr|UserMatchHistory|AnalyticsSyncHistory)$/i, cat: "marketing", provider: "LinkedIn", desc: "Werbung & Nutzer-Matching." },
+				{ re: /^(VISITOR_INFO1_LIVE|YSC|PREF|VISITOR_PRIVACY_METADATA)$/i, cat: "marketing", provider: "YouTube", desc: "Eingebettete Videos & Werbung." },
+				{ re: /^(MUID|MUIDB|_uetsid|_uetvid)$/i, cat: "marketing", provider: "Microsoft / Bing Ads", desc: "Werbe-Tracking." },
+				{ re: /^_pin_unauth$/i, cat: "marketing", provider: "Pinterest", desc: "Werbung & Zuordnung." },
+				{ re: /^(_ttp|_tt_enable_cookie)$/i, cat: "marketing", provider: "TikTok Pixel", desc: "Werbe-Tracking." },
+				{ re: /^personalization_id$/i, cat: "marketing", provider: "Twitter / X", desc: "Werbung & Personalisierung." }
+			];
+
+			const LABELS = {
+				necessary: "Notwendig",
+				functional: "Funktional",
+				analytics: "Statistik",
+				marketing: "Marketing",
+				unknown: "Unbekannt"
+			};
+
+			const input = document.getElementById( "input" );
+			const results = document.getElementById( "results" );
+			const status = document.getElementById( "status" );
+
+			// --- Parsing ---------------------------------------------------
+
+			const parseInput = function( raw ) {
+
+				raw = raw.trim();
+
+				if ( ! raw ) return [];
+
+				// JSON (cookieStore.getAll output or array of objects)
+				if ( raw[0] === "[" || raw[0] === "{" ) {
+
+					try {
+
+						let data = JSON.parse( raw );
+
+						if ( ! Array.isArray( data ) ) data = [ data ];
+
+						return data.filter( c => c && c.name ).map( normalizeJson );
+
+					} catch ( e ) { /* fall through to string parsing */ }
+				}
+
+				const attrRe = /(^|;)\s*(domain|path|expires|max-age|secure|httponly|samesite)\b/i;
+
+				let lines = raw.split( /\r?\n/ ).map( l => l.trim().replace( /^set-cookie:\s*/i, "" ) ).filter( Boolean );
+
+				// Single line without attributes => document.cookie string
+				if ( lines.length === 1 && ! attrRe.test( lines[0] ) ) {
+
+					return lines[0].split( ";" ).map( p => p.trim() ).filter( Boolean ).map( parsePair );
+				}
+
+				return lines.map( parseSetCookie ).filter( Boolean );
+			};
+
+			const parsePair = function( pair ) {
+
+				const i = pair.indexOf( "=" );
+				const name = i === -1 ? pair : pair.slice( 0, i );
+
+				return { name: name.trim(), value: i === -1 ? "" : pair.slice( i + 1 ), hasAttrs: false };
+			};
+
+			const parseSetCookie = function( line ) {
+
+				const parts = line.split( ";" );
+				const first = parsePair( parts.shift() );
+
+				const cookie = {
+					name: first.name,
+					value: first.value,
+					hasAttrs: true,
+					domain: "",
+					secure: false,
+					httpOnly: false,
+					sameSite: "",
+					expires: null,
+					maxAge: null
+				};
+
+				if ( ! cookie.name ) return null;
+
+				parts.forEach( attr => {
+
+					const eq = attr.indexOf( "=" );
+					const key = ( eq === -1 ? attr : attr.slice( 0, eq ) ).trim().toLowerCase();
+					const val = eq === -1 ? "" : attr.slice( eq + 1 ).trim();
+
+					if ( key === "domain" ) cookie.domain = val;
+					else if ( key === "secure" ) cookie.secure = true;
+					else if ( key === "httponly" ) cookie.httpOnly = true;
+					else if ( key === "samesite" ) cookie.sameSite = val;
+					else if ( key === "expires" ) cookie.expires = Date.parse( val ) || null;
+					else if ( key === "max-age" ) cookie.maxAge = parseInt( val, 10 );
+				});
+
+				return cookie;
+			};
+
+			const normalizeJson = function( c ) {
+
+				let expires = null;
+
+				if ( typeof c.expires === "number" ) expires = c.expires < 1e12 ? c.expires * 1000 : c.expires;
+				else if ( typeof c.expires === "string" ) expires = Date.parse( c.expires ) || null;
+
+				return {
+					name: String( c.name ),
+					value: c.value != null ? String( c.value ) : "",
+					hasAttrs: true,
+					domain: c.domain || "",
+					secure: c.secure === true,
+					httpOnly: c.httpOnly === true,
+					sameSite: ( c.sameSite || "" ).toString().toLowerCase(),
+					expires: expires,
+					maxAge: typeof c.maxAge === "number" ? c.maxAge : null
+				};
+			};
+
+			// --- Classification --------------------------------------------
+
+			const classify = function( name ) {
+
+				for ( const entry of DB ) {
+
+					if ( entry.re.test( name ) ) return entry;
+				}
+
+				return { cat: "unknown", provider: "", desc: "Nicht in der Datenbank &ndash; manuell einordnen. Oft funktional oder Statistik, im Zweifel als einwilligungspflichtig behandeln." };
+			};
+
+			const lifetime = function( c ) {
+
+				let ms = null;
+
+				if ( typeof c.maxAge === "number" && ! isNaN( c.maxAge ) ) {
+
+					if ( c.maxAge <= 0 ) return { text: "Session", days: 0 };
+					ms = c.maxAge * 1000;
+
+				} else if ( c.expires ) {
+
+					ms = c.expires - Date.now();
+				}
+
+				if ( ms === null ) return { text: c.hasAttrs ? "Session" : "unbekannt", days: c.hasAttrs ? 0 : -1 };
+
+				const days = Math.round( ms / 86400000 );
+
+				if ( days <= 0 ) return { text: "abgelaufen / Session", days: 0 };
+				if ( days < 1 ) return { text: "< 1 Tag", days: days };
+				if ( days < 60 ) return { text: days + " Tage", days: days };
+
+				const months = Math.round( days / 30 );
+
+				if ( months < 24 ) return { text: months + " Monate", days: days };
+
+				return { text: Math.round( days / 365 ) + " Jahre", days: days };
+			};
+
+			const esc = function( s ) {
+
+				return String( s ).replace( /[&<>"]/g, m => ( { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m] ) );
+			};
+
+			// --- Rendering -------------------------------------------------
+
+			const render = function( cookies ) {
+
+				if ( ! cookies.length ) {
+
+					results.innerHTML = '<div class="empty">Keine Cookies erkannt. Pr&uuml;fe die Eingabe oder lade das Beispiel.</div>';
+					status.textContent = "Keine Cookies erkannt.";
+					return;
+				}
+
+				const counts = { necessary: 0, functional: 0, analytics: 0, marketing: 0, unknown: 0 };
+				let consentCount = 0;
+				let warnCount = 0;
+
+				const items = cookies.map( c => {
+
+					const info = classify( c.name );
+					const life = lifetime( c );
+					const consent = ( info.cat === "analytics" || info.cat === "marketing" || info.cat === "unknown" );
+
+					counts[info.cat]++;
+
+					if ( consent ) consentCount++;
+
+					const warns = [];
+
+					// SameSite=None requires Secure
+					if ( c.sameSite === "none" && ! c.secure ) warns.push( { t: "SameSite=None ohne Secure &ndash; vom Browser blockiert.", note: false } );
+
+					// Consent cookie without Secure
+					if ( c.hasAttrs && c.secure === false && c.sameSite === "none" ) { /* already covered */ }
+
+					// Long lifetime for tracking
+					if ( ( info.cat === "analytics" || info.cat === "marketing" ) && life.days > 400 ) warns.push( { t: "Laufzeit &gt; 13 Monate bei Tracking-Cookie &ndash; DSGVO-kritisch.", note: false } );
+
+					// Missing SameSite note
+					if ( c.hasAttrs && ! c.sameSite ) warns.push( { t: "Kein SameSite gesetzt (Browser-Default: Lax).", note: true } );
+
+					if ( warns.some( w => ! w.note ) ) warnCount++;
+
+					// Flags
+					const flags = [];
+
+					if ( c.hasAttrs ) {
+
+						flags.push( '<span class="len ' + ( c.secure ? "ok" : "warn" ) + '">Secure: ' + ( c.secure ? "ja" : "nein" ) + "</span>" );
+						flags.push( '<span class="len ' + ( c.httpOnly ? "ok" : "warn" ) + '">HttpOnly: ' + ( c.httpOnly ? "ja" : "nein" ) + "</span>" );
+						flags.push( '<span class="len ' + ( c.sameSite ? "ok" : "warn" ) + '">SameSite: ' + ( c.sameSite ? esc( c.sameSite ) : "–" ) + "</span>" );
+					}
+
+					if ( consent ) flags.push( '<span class="len err">einwilligungspflichtig</span>' );
+					else if ( info.cat === "necessary" ) flags.push( '<span class="len ok">einwilligungsfrei</span>' );
+
+					let html = '<div class="ck">';
+					html += '<div class="ck__head">';
+					html += '<span class="ck__name">' + esc( c.name ) + "</span>";
+					html += '<span class="cat ' + info.cat + '">' + LABELS[info.cat] + "</span>";
+
+					if ( info.provider ) html += '<span class="ck__provider">' + esc( info.provider ) + "</span>";
+
+					html += "</div>";
+					html += '<p class="ck__desc">' + info.desc + "</p>";
+
+					html += '<div class="ck__meta">';
+					html += "<span>Laufzeit: <b>" + life.text + "</b></span>";
+
+					if ( c.domain ) html += "<span>Domain: <b>" + esc( c.domain ) + "</b></span>";
+
+					html += "</div>";
+
+					if ( flags.length ) html += '<div class="ck__flags">' + flags.join( "" ) + "</div>";
+
+					if ( warns.length ) {
+
+						html += '<div class="ck__warn">';
+						warns.forEach( w => { html += '<span' + ( w.note ? ' class="note"' : "" ) + ">" + w.t + "</span>"; });
+						html += "</div>";
+					}
+
+					html += "</div>";
+
+					return html;
+
+				}).join( "" );
+
+				// Summary dashboard
+				let out = '<div class="summary">';
+				out += '<div class="stat"><div class="stat__num">' + cookies.length + '</div><div class="stat__label">Cookies gesamt</div></div>';
+				out += '<div class="stat"><div class="stat__num accent">' + consentCount + '</div><div class="stat__label">einwilligungspflichtig</div></div>';
+				out += '<div class="stat"><div class="stat__num green">' + counts.necessary + '</div><div class="stat__label">notwendig</div></div>';
+				out += '<div class="stat"><div class="stat__num ' + ( warnCount ? "red" : "green" ) + '">' + warnCount + '</div><div class="stat__label">Security-Warnungen</div></div>';
+				out += "</div>";
+
+				// Category breakdown
+				out += '<div class="breakdown">';
+
+				Object.keys( counts ).forEach( cat => {
+
+					if ( counts[cat] ) out += '<span class="chip-count"><span class="dot ' + cat + '"></span>' + LABELS[cat] + " " + counts[cat] + "</span>";
+				});
+
+				out += "</div>";
+
+				if ( consentCount ) out += '<div class="consent-note"><b>' + consentCount + ' Cookie(s) sind einwilligungspflichtig.</b> Statistik- und Marketing-Cookies d&uuml;rfen erst nach aktiver Zustimmung (Opt-in) gesetzt werden &ndash; vor dem Consent-Klick geh&ouml;ren sie blockiert.</div>';
+
+				out += items;
+
+				results.innerHTML = out;
+				status.textContent = cookies.length + " Cookies analysiert, " + consentCount + " einwilligungspflichtig.";
+			};
+
+			// --- Events ----------------------------------------------------
+
+			document.getElementById( "analyze" ).addEventListener( "click", function() {
+
+				render( parseInput( input.value ) );
+			});
+
+			document.getElementById( "clear" ).addEventListener( "click", function() {
+
+				input.value = "";
+				results.innerHTML = "";
+				status.textContent = "Eingabe geleert.";
+				input.focus();
+			});
+
+			document.getElementById( "demo" ).addEventListener( "click", function() {
+
+				input.value = JSON.stringify( [
+					{ name: "PHPSESSID", value: "a1b2c3d4e5", domain: ".shop.example.com", secure: true, httpOnly: true, sameSite: "lax", expires: null },
+					{ name: "wp_woocommerce_session_123", value: "t_abc%7C...", domain: ".shop.example.com", secure: true, httpOnly: false, sameSite: "lax", expires: Date.now() + 2 * 86400000 },
+					{ name: "cookielawinfo-checkbox-analytics", value: "yes", domain: ".shop.example.com", secure: false, httpOnly: false, sameSite: "lax", expires: Date.now() + 365 * 86400000 },
+					{ name: "_ga", value: "GA1.2.1234567890.1700000000", domain: ".example.com", secure: false, httpOnly: false, sameSite: "", expires: Date.now() + 730 * 86400000 },
+					{ name: "_ga_ABC123", value: "GS1.1...", domain: ".example.com", secure: false, httpOnly: false, sameSite: "", expires: Date.now() + 730 * 86400000 },
+					{ name: "_fbp", value: "fb.1.1700000000.987654321", domain: ".example.com", secure: true, httpOnly: false, sameSite: "none", expires: Date.now() + 90 * 86400000 },
+					{ name: "IDE", value: "AHWqTUm...", domain: ".doubleclick.net", secure: true, httpOnly: true, sameSite: "none", expires: Date.now() + 390 * 86400000 },
+					{ name: "my_custom_pref", value: "dark", domain: ".example.com", secure: true, httpOnly: false, sameSite: "lax", expires: Date.now() + 30 * 86400000 }
+				], null, 2 );
+
+				render( parseInput( input.value ) );
+			});
+
+			// Copy console snippet
+			document.getElementById( "copySnippet" ).addEventListener( "click", function() {
+
+				const btn = this;
+				const text = document.getElementById( "snippet" ).textContent;
+
+				navigator.clipboard.writeText( text ).then( () => {
+
+					btn.textContent = "Kopiert!";
+					setTimeout( () => { btn.textContent = "Kopieren"; }, 1500 );
+				});
+			});
+
+		})();
+	</script>
+
+</body>
+</html>
