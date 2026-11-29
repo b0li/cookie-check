@@ -503,6 +503,25 @@
 			color: var( --accent );
 		}
 
+		.faq__body kbd {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.78em;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 4px;
+			padding: 1px 6px;
+			color: var( --text );
+			white-space: nowrap;
+		}
+
+		.faq__body ol {
+			margin: 0 0 10px 18px;
+			padding: 0;
+		}
+
+		.faq__body ol li { margin-bottom: 5px; }
+		.faq__body ol li:last-child { margin-bottom: 0; }
+
 		/* Definition list inside an accordion */
 
 		.faq dl {
@@ -611,6 +630,61 @@
 
 					<dt>DevTools-Export</dt>
 					<dd><code>Application &rarr; Cookies</code> zeigt auch <code>HttpOnly</code>-Cookies. Einzelne <code>Set-Cookie</code>-Zeilen mit Attributen werden hier ebenfalls geparst.</dd>
+
+				</dl>
+
+			</div>
+
+		</details>
+
+		<details class="faq">
+
+			<summary>Konsole &ouml;ffnen &amp; Snippet einf&uuml;gen (Chrome, Firefox, Safari, Edge)</summary>
+
+			<div class="faq__body">
+
+				<p>In allen vier Browsern funktionieren <code>copy()</code> und <code>await</code> in der Konsole. Nach <kbd>Enter</kbd> erscheint <code>undefined</code> &ndash; das ist <strong>normal</strong>, die JSON-Liste liegt dann in der Zwischenablage. Danach hier oben in das Feld einf&uuml;gen (<kbd>Strg/Cmd</kbd>+<kbd>V</kbd>) und &bdquo;Analysieren&ldquo;.</p>
+
+				<p><strong>Wichtig bei Chrome, Edge &amp; Firefox:</strong> Beim ersten Einf&uuml;gen von Code blockt die Konsole aus Sicherheitsgr&uuml;nden (Selbst-XSS-Schutz). Dann einmal <code>allow pasting</code> tippen, <kbd>Enter</kbd> dr&uuml;cken &ndash; erst danach l&auml;sst sich der Snippet einf&uuml;gen.</p>
+
+				<dl>
+
+					<dt>Chrome</dt>
+					<dd>
+						<ol>
+							<li><kbd>F12</kbd> oder <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>J</kbd> (Mac) bzw. <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (Windows) &ndash; &ouml;ffnet direkt die <strong>Console</strong>.</li>
+							<li>Ggf. <code>allow pasting</code> + <kbd>Enter</kbd>, dann Snippet einf&uuml;gen und <kbd>Enter</kbd>.</li>
+						</ol>
+						Volle Attribute inkl. <code>HttpOnly</code>: Reiter <strong>Application</strong> &rarr; <strong>Cookies</strong>.
+					</dd>
+
+					<dt>Edge</dt>
+					<dd>
+						<ol>
+							<li><kbd>F12</kbd> oder <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (Windows) bzw. <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>J</kbd> (Mac) &ndash; Reiter <strong>Console</strong>.</li>
+							<li>Gleiche Chromium-Basis wie Chrome, inkl. <code>allow pasting</code>-Abfrage.</li>
+						</ol>
+						Volle Attribute: Reiter <strong>Application</strong> &rarr; <strong>Cookies</strong>.
+					</dd>
+
+					<dt>Firefox</dt>
+					<dd>
+						<ol>
+							<li><kbd>F12</kbd> oder <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>K</kbd> (Mac) bzw. <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> (Windows) &ndash; Reiter <strong>Konsole</strong>.</li>
+							<li>Ggf. <code>allow pasting</code> + <kbd>Enter</kbd>, dann Snippet einf&uuml;gen.</li>
+						</ol>
+						Firefox kennt die <code>cookieStore</code>-API nicht &rarr; der Snippet nutzt automatisch den <code>document.cookie</code>-Fallback (nur Name/Wert). Volle Attribute: Reiter <strong>Speicher</strong> &rarr; <strong>Cookies</strong>.
+					</dd>
+
+					<dt>Safari</dt>
+					<dd>
+						<ol>
+							<li>Einmalig: <strong>Safari &rarr; Einstellungen &rarr; Erweitert</strong> &rarr; &bdquo;Funktionen f&uuml;r die Webentwicklung anzeigen&ldquo; aktivieren.</li>
+							<li>Menü <strong>Entwickler</strong> &rarr; &bdquo;JavaScript-Konsole einblenden&ldquo; oder <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>C</kbd>.</li>
+							<li>Snippet einf&uuml;gen und <kbd>Enter</kbd> (ggf. Einf&uuml;gen best&auml;tigen).</li>
+						</ol>
+						Wie Firefox ohne <code>cookieStore</code> &rarr; <code>document.cookie</code>-Fallback. Volle Attribute: Web Inspector &rarr; Reiter <strong>Speicher</strong> &rarr; <strong>Cookies</strong>.
+					</dd>
 
 				</dl>
 
